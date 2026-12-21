@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+
+<div class="card" style="max-width:600px; margin:40px auto; text-align:center;">
+  <h1 style="font-size:2rem; color:var(--color-navy); margin-bottom:10px;"><%= statusCode || 500 %> - <%= title %></h1>
+  <p style="color:var(--color-muted); margin-bottom:20px;"><%= message %></p>
+  <a href="/" class="btn btn-navy">Back to Home</a>
+</div>
+
+<%- include('partials/footer') %>

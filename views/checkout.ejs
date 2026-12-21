@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<h1 style="margin-bottom:20px;">Checkout</h1>
+
+<% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+  <div class="flash flash-error" role="alert">
+    <ul style="padding-left:18px;">
+      <% errors.forEach(err => { %>
+        <li><%= err %></li>
+      <% }) %>
+    </ul>
+    <button type="button" class="flash-close" aria-label="Dismiss message">&times;</button>
+  </div>
+<% } %>
+
+<div class="two-col">
+  <div class="card">
+    <h2 style="margin-bottom:16px;">Delivery Information</h2>
+    <form action="/checkout" method="POST" data-loading-text="Please wait...">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div class="form-group">
+        <label for="customer_name">Full Name</label>
+        <input type="text" id="customer_name" name="customer_name" class="form-control" value="<%= formData.customer_name || '' %>" placeholder="e.g. Muhammad Ali" required>
+      </div>
+
+      <div class="form-group">
+        <label for="customer_phone">Pakistani Mobile Number</label>
+        <input type="tel" id="customer_phone" name="customer_phone" class="form-control" value="<%= formData.customer_phone || '' %>" placeholder="03001234567" required>
+        <div class="form-hint">Format: 03XXXXXXXXX or +923XXXXXXXXX</div>
+      </div>
+
+      <div class="form-group">
+        <label for="customer_email">Email Address</label>
+        <input type="email" id="customer_email" name="customer_email" class="form-control" value="<%= formData.customer_email || '' %>" placeholder="name@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="address">Street Address</label>
+        <textarea id="address" name="address" rows="3" class="form-control" placeholder="House/Plot, Street, Sector/Block" required><%= formData.address || '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="city">City</label>
+        <input type="text" id="city" name="city" class="form-control" value="<%= formData.city || '' %>" placeholder="e.g. Lahore, Karachi, Islamabad" required>
+      </div>
+
+      <button type="submit" class="btn btn-navy" style="width:100%;">Place Order &amp; Continue to Payment</button>
+    </form>
+  </div>
+
+  <div class="card" style="height:fit-content;">
+    <h2 style="margin-bottom:16px;">Order Summary</h2>
+    <% cart.forEach(item => { %>
+      <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:10px; font-size:0.94rem;">
+        <span><%= item.name %> &times; <%= item.quantity %></span>
+        <strong>PKR <%= (item.price_pkr * item.quantity).toLocaleString() %></strong>
+      </div>
+    <% }) %>
+    <hr style="border:none; border-top:1px solid var(--color-border); margin:12px 0;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <span>Subtotal</span>
+      <span>PKR <%= totals.subtotal.toLocaleString() %></span>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+      <span>Shipping</span>
+      <span><%= totals.shipping === 0 ? 'FREE' : `PKR ${totals.shipping.toLocaleString()}` %></span>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:1.2rem; margin-top:12px;">
+      <strong>Total</strong>
+      <strong style="color:var(--color-navy);">PKR <%= totals.total.toLocaleString() %></strong>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

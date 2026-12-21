@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+
+<%
+  const stockClass = product.stock <= 0 ? 'stock-out' : product.stock < 5 ? 'stock-low' : 'stock-in';
+  const stockLabel = product.stock <= 0 ? 'Out of stock' : product.stock < 5 ? `Low stock (${product.stock} left)` : `In stock (${product.stock} available)`;
+%>
+
+<div class="card two-col">
+  <div class="product-detail-img">
+    <img src="<%= product.image_url || '/images/products/placeholder.svg' %>" alt="<%= product.name %>" data-fallback="/images/products/placeholder.svg">
+  </div>
+
+  <div>
+    <span class="badge badge-shipped" style="margin-bottom:10px;"><%= product.category.replace('-', ' ') %></span>
+    <h1 style="font-size:1.75rem; line-height:1.25; margin-bottom:10px;"><%= product.name %></h1>
+    <p style="font-size:1.5rem; font-weight:800; color:var(--color-navy); margin-bottom:14px;">
+      PKR <%= product.price_pkr.toLocaleString() %>
+    </p>
+    <p style="color:var(--color-muted); margin-bottom:18px;"><%= product.description %></p>
+    <p style="margin-bottom:20px;">
+      <span class="badge <%= stockClass %>" style="position:static;"><%= stockLabel %></span>
+    </p>
+
+    <% if (product.stock > 0) { %>
+      <form action="/cart/add" method="POST" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <div>
+          <label for="quantity" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Quantity</label>
+          <input type="number" id="quantity" name="quantity" value="1" min="1" max="<%= product.stock %>" class="form-control" style="width:96px;">
+        </div>
+        <button type="submit" class="btn btn-navy">Add to Cart</button>
+      </form>
+    <% } else { %>
+      <button type="button" class="btn btn-outline" disabled>Currently Out of Stock</button>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

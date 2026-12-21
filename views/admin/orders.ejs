@@ -1,0 +1,78 @@
+<%- include('partials/header') %>
+
+<div class="section-header">
+  <h1>Manage Orders (<%= pagination.totalCount %>)</h1>
+  <form action="/orders" method="GET" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+    <% if (selectedStatus) { %>
+      <input type="hidden" name="status" value="<%= selectedStatus %>">
+    <% } %>
+    <label for="orderSearch" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Search by order code or phone</label>
+    <input type="text" id="orderSearch" name="q" value="<%= searchQuery || '' %>" placeholder="Order code or phone..." class="form-control" style="width:220px; padding:7px 12px;">
+    <button type="submit" class="btn btn-navy btn-sm">Search</button>
+    <% if (searchQuery) { %>
+      <a href="/orders<%= selectedStatus ? '?status=' + selectedStatus : '' %>" class="btn btn-outline btn-sm">Clear</a>
+    <% } %>
+  </form>
+</div>
+
+<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+  <a href="/orders<%= searchQuery ? '?q=' + encodeURIComponent(searchQuery) : '' %>" class="btn btn-sm <%= !selectedStatus ? 'btn-navy' : 'btn-outline' %>">All</a>
+  <a href="/orders?status=pending_verification<%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>" class="btn btn-sm <%= selectedStatus === 'pending_verification' ? 'btn-navy' : 'btn-outline' %>">Pending</a>
+  <a href="/orders?status=paid<%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>" class="btn btn-sm <%= selectedStatus === 'paid' ? 'btn-navy' : 'btn-outline' %>">Paid</a>
+  <a href="/orders?status=shipped<%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>" class="btn btn-sm <%= selectedStatus === 'shipped' ? 'btn-navy' : 'btn-outline' %>">Shipped</a>
+  <a href="/orders?status=delivered<%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>" class="btn btn-sm <%= selectedStatus === 'delivered' ? 'btn-navy' : 'btn-outline' %>">Delivered</a>
+  <a href="/orders?status=cancelled<%= searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '' %>" class="btn btn-sm <%= selectedStatus === 'cancelled' ? 'btn-navy' : 'btn-outline' %>">Cancelled</a>
+</div>
+
+<div class="card table-wrap">
+  <% if (orders.length === 0) { %>
+    <div class="empty-state" style="border:none;">
+      <h3>No orders found</h3>
+      <p>Adjust your filters or search query to see matching orders.</p>
+    </div>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order Code</th>
+          <th>Customer</th>
+          <th>City</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+          <tr>
+            <td><strong><%= o.order_code %></strong></td>
+            <td><%= o.customer_name %><br><small style="color:var(--color-muted);"><%= o.customer_phone %></small></td>
+            <td><%= o.city %></td>
+            <td><strong>PKR <%= o.total_pkr.toLocaleString() %></strong></td>
+            <td><span class="badge badge-<%= o.payment_status %>"><%= o.payment_status %></span></td>
+            <td><span class="badge badge-<%= o.order_status %>"><%= o.order_status.replace('_', ' ') %></span></td>
+            <td style="font-size:0.8rem; color:var(--color-muted);"><%= o.created_at %></td>
+            <td><a href="/orders/<%= o.order_code %>" class="btn btn-navy btn-sm">View</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (pagination.totalPages > 1) { %>
+  <nav class="pagination" aria-label="Orders pagination">
+    <% for (let p = 1; p <= pagination.totalPages; p++) {
+      const qs = new URLSearchParams();
+      if (selectedStatus) qs.set('status', selectedStatus);
+      if (searchQuery) qs.set('q', searchQuery);
+      qs.set('page', p);
+    %>
+      <a href="/orders?<%= qs.toString() %>" class="btn btn-sm <%= p === pagination.page ? 'btn-navy' : 'btn-outline' %>"><%= p %></a>
+    <% } %>
+  </nav>
+<% } %>
+
+<%- include('partials/footer') %>

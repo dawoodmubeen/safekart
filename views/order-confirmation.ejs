@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<div class="card" style="max-width:720px; margin:0 auto;">
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+    <span class="badge badge-<%= order.order_status %>"><%= order.order_status.replace('_', ' ') %></span>
+    <span class="badge badge-<%= order.payment_status %>">Payment: <%= order.payment_status %></span>
+  </div>
+
+  <h1 style="margin-bottom:8px;">Thank You, <%= order.customer_name %>!</h1>
+  <p style="color:var(--color-muted); margin-bottom:20px;">
+    Order <strong><%= order.order_code %></strong>
+    <% if (order.order_status === 'pending_verification' && order.payment_status === 'pending') { %>
+      &mdash; Payment under verification.
+    <% } else if (order.payment_status === 'rejected') { %>
+      &mdash; Payment was rejected (<%= order.rejection_reason %>).
+    <% } else if (order.order_status === 'paid') { %>
+      &mdash; Payment verified and preparing for dispatch.
+    <% } else if (order.order_status === 'shipped') { %>
+      &mdash; Shipped! Tracking: <strong><%= order.tracking_number %></strong>
+    <% } else if (order.order_status === 'delivered') { %>
+      &mdash; Delivered.
+    <% } %>
+  </p>
+
+  <% if (order.payment_status === 'rejected' && order.order_status === 'pending_verification') { %>
+    <div style="margin-bottom:18px;">
+      <a href="/pay/<%= order.order_code %>" class="btn btn-accent">Re-upload Payment Proof</a>
+    </div>
+  <% } %>
+
+  <h2 style="font-size:1.1rem; margin-bottom:10px;">Order Items</h2>
+  <div class="table-wrap" style="margin-bottom:18px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% items.forEach(item => { %>
+          <tr>
+            <td><%= item.product_name %></td>
+            <td><%= item.quantity %></td>
+            <td>PKR <%= (item.unit_price_pkr * item.quantity).toLocaleString() %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; font-size:1.15rem; margin-bottom:20px;">
+    <strong>Total</strong>
+    <strong style="color:var(--color-navy);">PKR <%= order.total_pkr.toLocaleString() %></strong>
+  </div>
+
+  <a href="/shop" class="btn btn-navy">Continue Shopping</a>
+</div>
+
+<%- include('partials/footer') %>

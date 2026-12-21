@@ -1,0 +1,104 @@
+<%- include('partials/header') %>
+
+<div class="section-header">
+  <h1>Order <%= order.order_code %></h1>
+  <a href="/orders" class="btn btn-outline btn-sm">Back to Orders</a>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Customer &amp; Order Details</h2>
+    <p style="margin-bottom:6px;"><strong>Name:</strong> <%= order.customer_name %></p>
+    <p style="margin-bottom:6px;"><strong>Phone:</strong> <%= order.customer_phone %></p>
+    <p style="margin-bottom:6px;"><strong>Email:</strong> <%= order.customer_email %></p>
+    <p style="margin-bottom:6px;"><strong>Address:</strong> <%= order.address %>, <%= order.city %></p>
+    <p style="margin-bottom:6px;"><strong>Payment Status:</strong> <span class="badge badge-<%= order.payment_status %>"><%= order.payment_status %></span></p>
+    <p style="margin-bottom:6px;"><strong>Order Status:</strong> <span class="badge badge-<%= order.order_status %>"><%= order.order_status.replace('_', ' ') %></span></p>
+    <p style="margin-bottom:6px;"><strong>Transaction ID:</strong> <%= order.transaction_id || 'N/A' %></p>
+    <% if (order.tracking_number) { %>
+      <p style="margin-bottom:6px;"><strong>Tracking Number:</strong> <%= order.tracking_number %></p>
+    <% } %>
+    <% if (order.rejection_reason) { %>
+      <p style="margin-bottom:6px; color:var(--color-danger);"><strong>Rejection Reason:</strong> <%= order.rejection_reason %></p>
+    <% } %>
+
+    <h3 style="margin:18px 0 10px; font-size:1rem;">Items</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          <% items.forEach(item => { %>
+            <tr>
+              <td><%= item.product_name %></td>
+              <td><%= item.quantity %></td>
+              <td>PKR <%= item.unit_price_pkr.toLocaleString() %></td>
+              <td>PKR <%= (item.unit_price_pkr * item.quantity).toLocaleString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px; font-size:0.95rem;">
+      <p>Subtotal: PKR <%= order.subtotal_pkr.toLocaleString() %></p>
+      <p>Shipping: <%= order.shipping_pkr === 0 ? 'FREE' : `PKR ${order.shipping_pkr.toLocaleString()}` %></p>
+      <p style="font-size:1.15rem; margin-top:4px;"><strong>Total: PKR <%= order.total_pkr.toLocaleString() %></strong></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Payment Proof</h2>
+    <% if (presignedProofUrl) { %>
+      <a href="<%= presignedProofUrl %>" target="_blank" rel="noopener noreferrer">
+        <img src="<%= presignedProofUrl %>" alt="Payment proof for order <%= order.order_code %>" data-fallback="/images/products/placeholder.svg" style="max-height:320px; width:100%; object-fit:contain; background:var(--color-surface-alt); border-radius:8px; margin-bottom:10px; border:1px solid var(--color-border);">
+      </a>
+      <p style="margin-bottom:18px;">
+        <a href="<%= presignedProofUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View proof (expires in 5 min)</a>
+      </p>
+    <% } else if (proofError) { %>
+      <div class="flash flash-error" style="margin-bottom:16px;"><%= proofError %></div>
+    <% } else { %>
+      <p style="color:var(--color-muted); margin-bottom:18px;">No proof uploaded.</p>
+    <% } %>
+
+    <h3 style="margin-bottom:12px; font-size:1rem;">Order Actions</h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <form action="/orders/<%= order.order_code %>/action" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="action" value="mark_paid">
+        <button type="submit" class="btn btn-success" style="width:100%;">Mark Paid</button>
+      </form>
+
+      <form action="/orders/<%= order.order_code %>/action" method="POST" style="display:flex; gap:8px;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="action" value="reject_payment">
+        <label for="rejection_reason" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Rejection reason</label>
+        <input type="text" id="rejection_reason" name="rejection_reason" placeholder="Reason for rejecting payment" class="form-control" required>
+        <button type="submit" class="btn btn-danger">Reject</button>
+      </form>
+
+      <form action="/orders/<%= order.order_code %>/action" method="POST" style="display:flex; gap:8px;">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="action" value="mark_shipped">
+        <label for="tracking_number" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Tracking number</label>
+        <input type="text" id="tracking_number" name="tracking_number" placeholder="Tracking number (e.g. TCS-12345)" class="form-control" required>
+        <button type="submit" class="btn btn-accent">Ship</button>
+      </form>
+
+      <form action="/orders/<%= order.order_code %>/action" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="action" value="mark_delivered">
+        <button type="submit" class="btn btn-navy" style="width:100%;">Mark Delivered</button>
+      </form>
+
+      <% if (order.order_status !== 'delivered' && order.order_status !== 'cancelled') { %>
+        <form action="/orders/<%= order.order_code %>/action" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="action" value="cancel">
+          <button type="submit" class="btn btn-danger" style="width:100%;">Cancel Order (Restore Stock)</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

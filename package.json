@@ -1,0 +1,30 @@
+{
+  "name": "safekart",
+  "version": "1.0.0",
+  "description": "Safekart e-commerce platform for Pakistan (SafetStores)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:admin": "node admin-server.js",
+    "seed": "node db/seed.js",
+    "upload:images": "node scripts/upload-product-images.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.600.0",
+    "@aws-sdk/client-s3": "^3.600.0",
+    "@aws-sdk/s3-request-presigner": "^3.1194.0",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.0.0",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.3.1",
+    "express-session": "^1.18.0",
+    "helmet": "^7.1.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}

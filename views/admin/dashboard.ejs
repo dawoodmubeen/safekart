@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+
+<div class="section-header">
+  <h1>Dashboard Overview</h1>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="/orders" class="btn btn-navy btn-sm">Manage Orders</a>
+    <a href="/products" class="btn btn-outline btn-sm">Manage Products</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Orders</div>
+    <div class="stat-value"><%= stats.totalOrders %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending Verifications</div>
+    <div class="stat-value"><%= stats.pendingVerifications %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Verified Revenue</div>
+    <div class="stat-value">PKR <%= stats.revenue.toLocaleString() %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Low Stock Items (&lt;5)</div>
+    <div class="stat-value"><%= stats.lowStockCount %></div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Low Stock Products</h2>
+    <% if (lowStockProducts.length === 0) { %>
+      <p style="color:var(--color-muted);">All active products have healthy stock levels.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Stock</th></tr></thead>
+          <tbody>
+            <% lowStockProducts.forEach(p => { %>
+              <tr>
+                <td><%= p.name %></td>
+                <td><%= p.category %></td>
+                <td><span class="badge <%= p.stock === 0 ? 'badge-cancelled' : 'badge-pending' %>"><%= p.stock %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Recent Admin Activity</h2>
+    <% if (recentLogs.length === 0) { %>
+      <p style="color:var(--color-muted);">No admin activity recorded yet.</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Admin</th><th>Action</th><th>Target</th><th>Time</th></tr></thead>
+          <tbody>
+            <% recentLogs.forEach(log => { %>
+              <tr>
+                <td><%= log.admin_username %></td>
+                <td><strong><%= log.action %></strong></td>
+                <td><%= log.target %></td>
+                <td style="font-size:0.8rem; color:var(--color-muted);"><%= log.created_at %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

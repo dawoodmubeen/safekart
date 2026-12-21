@@ -1,0 +1,51 @@
+<%- include('partials/header') %>
+
+<div class="two-col">
+  <div class="card">
+    <h1 style="margin-bottom:8px;">Complete Your Payment</h1>
+    <p style="color:var(--color-muted); margin-bottom:16px;">
+      Order Code: <strong><%= order.order_code %></strong> | Total: <strong style="color:var(--color-navy);">PKR <%= order.total_pkr.toLocaleString() %></strong>
+    </p>
+
+    <% if (order.payment_status === 'rejected' && order.rejection_reason) { %>
+      <div class="flash flash-error" role="alert">
+        <span><strong>Previous payment rejected:</strong> <%= order.rejection_reason %>. Please re-upload a valid screenshot.</span>
+        <button type="button" class="flash-close" aria-label="Dismiss message">&times;</button>
+      </div>
+    <% } %>
+
+    <div style="background:var(--color-surface-alt); padding:18px; border-radius:var(--radius-sm); border:1px solid var(--color-border);">
+      <h2 style="font-size:1.05rem; margin-bottom:12px;">Send Payment To</h2>
+      <p style="margin-bottom:8px;"><strong>JazzCash:</strong> <%= paymentDetails.jazzcash %></p>
+      <p style="margin-bottom:8px;"><strong>Easypaisa:</strong> <%= paymentDetails.easypaisa %></p>
+      <p><strong>Bank Transfer:</strong> <%= paymentDetails.bank %></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:16px;">Upload Payment Proof</h2>
+    <% if (canUpload) { %>
+      <form action="/pay/<%= order.order_code %>?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" data-loading-text="Please wait...">
+        <div class="form-group">
+          <label for="transaction_id">Transaction ID (TID)</label>
+          <input type="text" id="transaction_id" name="transaction_id" class="form-control" placeholder="e.g. JC-12345678" value="<%= order.transaction_id || '' %>" required>
+        </div>
+
+        <div class="form-group">
+          <label for="payment_proof">Payment Screenshot (JPG or PNG, max 5 MB)</label>
+          <input type="file" id="payment_proof" name="payment_proof" accept="image/jpeg,image/png" class="form-control" required>
+          <div class="form-hint">Your screenshot is stored privately and only visible to our verification team.</div>
+        </div>
+
+        <button type="submit" class="btn btn-navy" style="width:100%;">Submit Payment Proof</button>
+      </form>
+    <% } else { %>
+      <div class="flash flash-info">
+        <span>This order is no longer awaiting payment upload (current status: <strong><%= order.order_status %></strong>, payment: <strong><%= order.payment_status %></strong>).</span>
+      </div>
+      <a href="/order/<%= order.order_code %>" class="btn btn-navy">View Order Status</a>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-top">
+      <a href="/" class="brand-logo" aria-label="<%= storeName %> Admin Dashboard">
+        <span class="brand-icon">S</span>
+        <span class="brand-text"><%= storeName %></span>
+        <span class="admin-pill-tag">Admin</span>
+      </a>
+
+      <div class="header-actions">
+        <% if (adminUser) { %>
+          <span style="font-size:0.88rem; color:var(--color-muted); font-weight:600;">Signed in as <%= adminUser.username %></span>
+          <form action="/logout" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+          </form>
+        <% } %>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mainNav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <% if (adminUser) { %>
+      <nav class="main-nav" id="mainNav" aria-label="Admin Navigation">
+        <div class="container nav-links">
+          <a href="/">Dashboard</a>
+          <a href="/orders">Orders</a>
+          <a href="/products">Products</a>
+        </div>
+      </nav>
+    <% } %>
+  </header>
+
+  <main class="container main-content">
+    <% if (flash) { %>
+      <div class="flash flash-<%= flash.type || 'info' %>" role="alert">
+        <span><%= flash.text %></span>
+        <button type="button" class="flash-close" aria-label="Dismiss message">&times;</button>
+      </div>
+    <% } %>
