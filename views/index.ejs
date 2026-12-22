@@ -3,32 +3,31 @@
 <!-- Hero Section -->
 <section class="hero-banner">
   <div class="hero-content">
-    <span class="hero-eyebrow">Industrial Safety &amp; PPE Store Pakistan</span>
     <h1>Complete Safety Solutions for Every Workplace</h1>
-    <p>Shop certified-style safety equipment, industrial PPE, fire protection products and workplace safety signs across Pakistan.</p>
+    <p>Shop safety equipment, industrial PPE, fire protection products, and workplace safety signs across Pakistan.</p>
     <div class="hero-actions">
-      <a href="/shop" class="btn btn-orange">Explore Products</a>
-      <a href="/shop?category=safety-signs" class="btn btn-outline">Shop Safety Signs</a>
+      <a href="/shop" class="btn btn-orange">Shop Now</a>
+      <a href="/shop?category=safety-signs" class="btn btn-outline">Safety Signs</a>
     </div>
   </div>
-  <div class="hero-visual" style="background:#FFFFFF; border:1px solid var(--color-border); box-shadow:var(--shadow-sm);">
+  <div class="hero-visual">
     <svg width="56" height="56" viewBox="0 0 64 64" style="margin:0 auto;" aria-hidden="true">
       <path d="M32 4L8 14v18c0 15.5 10.2 26.8 24 30 13.8-3.2 24-14.5 24-30V14L32 4z" fill="#FF6242"/>
       <path d="M24 33l6 6 12-14" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     </svg>
-    <h3 style="color:var(--color-navy);">Workplace Protection</h3>
-    <p style="color:var(--color-muted);">Safety Signs, Fire Extinguishers, Helmets, Gloves, Road Cones &amp; Custom Workwear.</p>
+    <h3>Workplace Protection</h3>
+    <p>Safety Signs, Fire Extinguishers, Helmets, Gloves, Road Cones &amp; Workwear.</p>
   </div>
 </section>
 
-<!-- Trust Information Bar -->
+<!-- Trust Bar -->
 <section class="trust-bar" aria-label="Store Benefits">
   <div class="trust-item">
     <div class="trust-icon">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
     </div>
     <div>
-      <strong>Cash on Delivery Available</strong>
+      <strong>Cash on Delivery</strong>
       <span>Pay at your doorstep</span>
     </div>
   </div>
@@ -37,17 +36,8 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="13" x="1" y="3" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
     </div>
     <div>
-      <strong>Delivery Across Pakistan</strong>
-      <span>Karachi, Lahore, Islamabad &amp; more</span>
-    </div>
-  </div>
-  <div class="trust-item">
-    <div class="trust-icon">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-    </div>
-    <div>
-      <strong>Bulk &amp; Corporate Orders</strong>
-      <span>Factory &amp; site supply quotes</span>
+      <strong>Fast Shipping</strong>
+      <span>Delivery across Pakistan</span>
     </div>
   </div>
   <div class="trust-item">
@@ -55,8 +45,17 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     </div>
     <div>
-      <strong>Quality Safety Products</strong>
-      <span>Durable industrial-grade gear</span>
+      <strong>Secure Ordering</strong>
+      <span>Verified checkout</span>
+    </div>
+  </div>
+  <div class="trust-item">
+    <div class="trust-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    </div>
+    <div>
+      <strong>Easy Returns</strong>
+      <span>7-day return policy</span>
     </div>
   </div>
 </section>
@@ -65,22 +64,22 @@
 <section class="section-block">
   <div class="section-header">
     <h2>Shop by Category</h2>
-    <a href="/shop" class="btn btn-outline btn-sm">All Categories</a>
+    <a href="/shop" class="btn btn-outline btn-sm">View All</a>
   </div>
   <div class="category-grid">
     <% categories.forEach(cat => { %>
       <a href="/shop?category=<%= cat.slug %>" class="category-card">
         <div class="category-card-icon">
           <% if (cat.slug === 'safety-signs') { %>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
           <% } else if (cat.slug === 'fire-safety') { %>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
           <% } else if (cat.slug === 'ppe') { %>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
           <% } else if (cat.slug === 'road-safety') { %>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 19 4-14h4l4 14"/><path d="M4 19h16"/><path d="M8 13h8"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 19 4-14h4l4 14"/><path d="M4 19h16"/><path d="M8 13h8"/></svg>
           <% } else { %>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
           <% } %>
         </div>
         <h3><%= cat.label %></h3>
@@ -90,103 +89,36 @@
   </div>
 </section>
 
-<!-- Best-Selling Products -->
+<!-- Products Grid -->
 <section class="section-block">
   <div class="section-header">
-    <h2>Best-Selling Products</h2>
+    <h2>Products</h2>
     <a href="/shop" class="btn btn-outline btn-sm">View All</a>
   </div>
   <div class="product-grid">
-    <% bestSellers.forEach(product => {
-      const stockClass = product.stock <= 0 ? 'stock-out' : product.stock < 5 ? 'stock-low' : 'stock-in';
-      const stockLabel = product.stock <= 0 ? 'Out of stock' : product.stock < 5 ? 'Low stock' : 'In stock';
-    %>
+    <% allProducts.forEach(product => { %>
       <article class="product-card">
-        <div>
+        <div class="product-card-top">
           <a href="/product/<%= product.slug %>" class="product-thumb">
             <img src="<%= product.image_url || '/images/products/placeholder.svg' %>" alt="<%= product.name %>" loading="lazy" data-fallback="/images/products/placeholder.svg">
-            <span class="stock-badge <%= stockClass %>"><%= stockLabel %></span>
           </a>
           <div class="product-category-label"><%= categoryMap[product.category]?.label || product.category %></div>
-          <a href="/product/<%= product.slug %>">
+          <a href="/product/<%= product.slug %>" class="product-title-link">
             <h3 class="product-title"><%= product.name %></h3>
           </a>
-          <div class="product-price">
-            <%= product.price_pkr > 0 ? `Rs. ${product.price_pkr.toLocaleString()}` : 'Price on Request' %>
-          </div>
+          <div class="product-price">Rs. <%= product.price_pkr.toLocaleString() %></div>
         </div>
         <div class="product-card-actions">
-          <a href="/product/<%= product.slug %>" class="btn btn-outline btn-sm">View Details</a>
+          <a href="/product/<%= product.slug %>" class="btn btn-outline btn-sm">Details</a>
           <form action="/cart/add" method="POST" style="flex:1; display:flex;">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <input type="hidden" name="product_id" value="<%= product.id %>">
             <input type="hidden" name="quantity" value="1">
-            <button type="submit" class="btn btn-orange btn-sm" style="width:100%;" <%= product.stock <= 0 || product.price_pkr <= 0 ? 'disabled' : '' %>>Add to Cart</button>
+            <button type="submit" class="btn btn-orange btn-sm" style="width:100%;">Add to Cart</button>
           </form>
         </div>
       </article>
     <% }) %>
-  </div>
-</section>
-
-<!-- Featured Section -->
-<section class="section-block">
-  <div class="section-header">
-    <h2>Protect Your Workplace with the Right Equipment</h2>
-    <a href="/shop" class="btn btn-navy btn-sm">Browse All Equipment</a>
-  </div>
-  <div class="product-grid">
-    <% featuredProducts.forEach(product => {
-      const stockClass = product.stock <= 0 ? 'stock-out' : product.stock < 5 ? 'stock-low' : 'stock-in';
-      const stockLabel = product.stock <= 0 ? 'Out of stock' : product.stock < 5 ? 'Low stock' : 'In stock';
-    %>
-      <article class="product-card">
-        <div>
-          <a href="/product/<%= product.slug %>" class="product-thumb">
-            <img src="<%= product.image_url || '/images/products/placeholder.svg' %>" alt="<%= product.name %>" loading="lazy" data-fallback="/images/products/placeholder.svg">
-            <span class="stock-badge <%= stockClass %>"><%= stockLabel %></span>
-          </a>
-          <div class="product-category-label"><%= categoryMap[product.category]?.label || product.category %></div>
-          <a href="/product/<%= product.slug %>">
-            <h3 class="product-title"><%= product.name %></h3>
-          </a>
-          <div class="product-price">
-            <%= product.price_pkr > 0 ? `Rs. ${product.price_pkr.toLocaleString()}` : 'Price on Request' %>
-          </div>
-        </div>
-        <div class="product-card-actions">
-          <a href="/product/<%= product.slug %>" class="btn btn-outline btn-sm">View Details</a>
-          <form action="/cart/add" method="POST" style="flex:1; display:flex;">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <input type="hidden" name="product_id" value="<%= product.id %>">
-            <input type="hidden" name="quantity" value="1">
-            <button type="submit" class="btn btn-navy btn-sm" style="width:100%;" <%= product.stock <= 0 || product.price_pkr <= 0 ? 'disabled' : '' %>>Add to Cart</button>
-          </form>
-        </div>
-      </article>
-    <% }) %>
-  </div>
-</section>
-
-<!-- Custom Safety Signs & Bulk Corporate Orders -->
-<section class="split-promo">
-  <div class="promo-card">
-    <h2>Need a Custom Safety Sign?</h2>
-    <p>Send us your design, logo or required text. Get customized safety signs in Urdu or English.</p>
-    <a href="https://wa.me/923000000000?text=Hello%20SafeKart%2C%20I%20need%20a%20custom%20safety%20sign." target="_blank" rel="noopener noreferrer" class="btn btn-orange">WhatsApp Inquiry</a>
-  </div>
-
-  <div class="promo-card promo-card-navy">
-    <h2>Bulk &amp; Corporate Orders</h2>
-    <p>Supplying factories, construction sites, hospitals, and offices across Pakistan.</p>
-    <ul class="promo-list">
-      <li>&bull; Industrial safety supplies</li>
-      <li>&bull; Company uniforms</li>
-      <li>&bull; Customized workwear</li>
-      <li>&bull; Bulk safety signs</li>
-      <li>&bull; Corporate quotations</li>
-    </ul>
-    <a href="https://wa.me/923000000000?text=Hello%20SafeKart%2C%20I%20would%20like%20a%20corporate%20bulk%20quotation." target="_blank" rel="noopener noreferrer" class="btn btn-orange">Request Corporate Quote</a>
   </div>
 </section>
 

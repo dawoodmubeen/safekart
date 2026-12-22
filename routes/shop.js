@@ -15,20 +15,15 @@ const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
 
 // Homepage
 router.get('/', (req, res) => {
-  const bestSellers = db
-    .prepare('SELECT * FROM products WHERE is_active = 1 AND is_bestseller = 1 ORDER BY id ASC LIMIT 8')
-    .all();
-
-  const featuredProducts = db
-    .prepare('SELECT * FROM products WHERE is_active = 1 AND is_featured = 1 ORDER BY id ASC LIMIT 8')
+  const allProducts = db
+    .prepare('SELECT * FROM products WHERE is_active = 1 ORDER BY id ASC')
     .all();
 
   res.render('index', {
     title: 'SafeKart - Safety Signs, PPE & Industrial Workwear Pakistan',
     categories: CATEGORIES,
     categoryMap: CATEGORY_MAP,
-    bestSellers,
-    featuredProducts
+    allProducts
   });
 });
 

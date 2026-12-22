@@ -17,7 +17,7 @@ function resetAndSeed() {
 
   const insertProduct = db.prepare(`
     INSERT INTO products (name, slug, description, price_pkr, category, image_url, image_key, stock, is_active, is_featured, is_bestseller, specs_json)
-    VALUES (@name, @slug, @description, @price_pkr, @category, '/images/products/placeholder.svg', NULL, @stock, 1, @is_featured, @is_bestseller, @specs_json)
+    VALUES (@name, @slug, @description, @price_pkr, @category, @image_url, NULL, @stock, 1, @is_featured, @is_bestseller, @specs_json)
   `);
 
   for (const item of CATALOG_PRODUCTS) {
@@ -27,6 +27,7 @@ function resetAndSeed() {
       description: `${item.name} for industrial, commercial, and workplace safety across Pakistan.`,
       price_pkr: item.price_pkr,
       category: item.category,
+      image_url: item.image_url || '/images/products/placeholder.svg',
       stock: 20,
       is_featured: item.is_featured || 0,
       is_bestseller: item.is_bestseller || 0,

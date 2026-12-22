@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 
 <div class="section-header">
-  <h1><%= selectedCategory && categoryMap[selectedCategory] ? categoryMap[selectedCategory].label : 'All Safety Products' %></h1>
+  <h1><%= selectedCategory && categoryMap[selectedCategory] ? categoryMap[selectedCategory].label : 'All Products' %></h1>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
     <a href="/shop" class="btn btn-sm <%= !selectedCategory ? 'btn-navy' : 'btn-outline' %>">All</a>
     <% categories.forEach(cat => { %>
@@ -18,32 +18,26 @@
   </div>
 <% } else { %>
   <div class="product-grid">
-    <% products.forEach(product => {
-      const stockClass = product.stock <= 0 ? 'stock-out' : product.stock < 5 ? 'stock-low' : 'stock-in';
-      const stockLabel = product.stock <= 0 ? 'Out of stock' : product.stock < 5 ? 'Low stock' : 'In stock';
-    %>
+    <% products.forEach(product => { %>
       <article class="product-card">
-        <div>
+        <div class="product-card-top">
           <a href="/product/<%= product.slug %>" class="product-thumb">
             <img src="<%= product.image_url || '/images/products/placeholder.svg' %>" alt="<%= product.name %>" loading="lazy" data-fallback="/images/products/placeholder.svg">
-            <span class="stock-badge <%= stockClass %>"><%= stockLabel %></span>
           </a>
           <div class="product-category-label"><%= categoryMap[product.category]?.label || product.category %></div>
-          <a href="/product/<%= product.slug %>">
+          <a href="/product/<%= product.slug %>" class="product-title-link">
             <h3 class="product-title"><%= product.name %></h3>
           </a>
-          <div class="product-price">
-            <%= product.price_pkr > 0 ? `Rs. ${product.price_pkr.toLocaleString()}` : 'Price on Request' %>
-          </div>
+          <div class="product-price">Rs. <%= product.price_pkr.toLocaleString() %></div>
         </div>
 
         <div class="product-card-actions">
-          <a href="/product/<%= product.slug %>" class="btn btn-outline btn-sm">View Details</a>
+          <a href="/product/<%= product.slug %>" class="btn btn-outline btn-sm">Details</a>
           <form action="/cart/add" method="POST" style="flex:1; display:flex;">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <input type="hidden" name="product_id" value="<%= product.id %>">
             <input type="hidden" name="quantity" value="1">
-            <button type="submit" class="btn btn-orange btn-sm" style="width:100%;" <%= product.stock <= 0 || product.price_pkr <= 0 ? 'disabled' : '' %>>Add to Cart</button>
+            <button type="submit" class="btn btn-orange btn-sm" style="width:100%;">Add to Cart</button>
           </form>
         </div>
       </article>
