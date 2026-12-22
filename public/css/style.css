@@ -1,16 +1,16 @@
 :root {
-  --color-navy: #142B45;
-  --color-navy-dark: #0e1f33;
-  --color-orange: #F58220;
-  --color-orange-hover: #df7113;
+  --color-navy: #1E2430;
+  --color-navy-dark: #141821;
+  --color-orange: #FF6242;
+  --color-orange-hover: #e85132;
   --color-white: #FFFFFF;
-  --color-bg: #F4F6F8;
+  --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-alt: #EDF1F5;
-  --color-text: #142B45;
-  --color-muted: #5A6B7C;
-  --color-border: #DCE2E8;
-  --color-border-strong: #C5CFD9;
+  --color-surface-alt: #F3F4F6;
+  --color-text: #1E2430;
+  --color-muted: #6B7280;
+  --color-border: #E5E7EB;
+  --color-border-strong: #D1D5DB;
 
   --color-success: #059669;
   --color-success-bg: #ECFDF5;
@@ -215,31 +215,47 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .main-nav {
-  background: var(--color-navy);
+  background: var(--color-orange);
   color: var(--color-white);
+}
+
+.top-utility-bar {
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  padding: 6px 0;
+  background: var(--color-white);
+}
+
+.top-utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
-  padding: 10px var(--space-md);
-  font-size: 0.9rem;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px var(--space-md);
+  font-size: 0.88rem;
   font-weight: 600;
   overflow-x: auto;
 }
 
-.nav-links a {
-  padding: 4px 0;
-  border-bottom: 2px solid transparent;
-  white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease;
+.nav-links-group {
+  display: flex;
+  align-items: center;
+  gap: 22px;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
-  color: var(--color-orange);
-  border-bottom-color: var(--color-orange);
+  color: var(--color-white);
+  opacity: 0.88;
 }
 
 /* Main */
@@ -299,44 +315,44 @@ button, input, select, textarea { font-family: inherit; }
 
 /* Hero */
 .hero-banner {
-  background: var(--color-navy);
-  color: var(--color-white);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
   border-radius: var(--radius-lg);
-  padding: 46px 40px;
+  padding: 48px 44px;
   display: grid;
-  grid-template-columns: 1.4fr 0.9fr;
+  grid-template-columns: 1.3fr 0.9fr;
   align-items: center;
   gap: 32px;
   margin-bottom: var(--space-lg);
-  box-shadow: var(--shadow-md);
 }
 
 .hero-eyebrow {
   display: inline-block;
-  background: rgba(245, 130, 32, 0.18);
+  background: rgba(255, 98, 66, 0.12);
   color: var(--color-orange);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border-radius: var(--radius-pill);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .hero-content h1 {
-  font-size: 2.3rem;
+  font-size: 2.35rem;
   font-weight: 800;
   line-height: 1.15;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   letter-spacing: -0.02em;
+  color: var(--color-navy);
 }
 
 .hero-content p {
-  font-size: 1.02rem;
-  color: #CBD5E1;
+  font-size: 0.98rem;
+  color: var(--color-muted);
   margin-bottom: 24px;
-  max-width: 560px;
+  max-width: 520px;
 }
 
 .hero-actions {
