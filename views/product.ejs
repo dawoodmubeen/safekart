@@ -5,36 +5,99 @@
   const stockLabel = product.stock <= 0 ? 'Out of stock' : product.stock < 5 ? `Low stock (${product.stock} left)` : `In stock (${product.stock} available)`;
 %>
 
-<div class="card two-col">
-  <div class="product-detail-img">
-    <img src="<%= product.image_url || '/images/products/placeholder.svg' %>" alt="<%= product.name %>" data-fallback="/images/products/placeholder.svg">
+<div class="card two-col" style="margin-bottom:32px;">
+  <div>
+    <div class="gallery-main">
+      <img id="galleryMainImg" src="<%= images[0].image_url %>" alt="<%= product.name %>" data-fallback="/images/products/placeholder.svg">
+    </div>
+    <% if (images.length > 1) { %>
+      <div class="gallery-thumbs">
+        <% images.forEach((img, idx) => { %>
+          <button type="button" class="gallery-thumb-btn <%= idx === 0 ? 'active' : '' %>" data-src="<%= img.image_url %>" aria-label="View image <%= idx + 1 %>">
+            <img src="<%= img.image_url %>" alt="<%= product.name %> thumbnail <%= idx + 1 %>" data-fallback="/images/products/placeholder.svg">
+          </button>
+        <% }) %>
+      </div>
+    <% } %>
   </div>
 
   <div>
-    <span class="badge badge-shipped" style="margin-bottom:10px;"><%= product.category.replace('-', ' ') %></span>
-    <h1 style="font-size:1.75rem; line-height:1.25; margin-bottom:10px;"><%= product.name %></h1>
+    <span class="badge badge-shipped" style="margin-bottom:10px;"><%= categoryLabel %></span>
+    <h1 style="font-size:1.75rem; line-height:1.25; margin-bottom:10px; color:var(--color-navy);"><%= product.name %></h1>
     <p style="font-size:1.5rem; font-weight:800; color:var(--color-navy); margin-bottom:14px;">
-      PKR <%= product.price_pkr.toLocaleString() %>
+      <%= product.price_pkr > 0 ? `Rs. ${product.price_pkr.toLocaleString()}` : 'Price on Request (Contact for Quote)' %>
     </p>
-    <p style="color:var(--color-muted); margin-bottom:18px;"><%= product.description %></p>
-    <p style="margin-bottom:20px;">
-      <span class="badge <%= stockClass %>" style="position:static;"><%= stockLabel %></span>
+    <p style="color:var(--color-muted); margin-bottom:16px;"><%= product.description %></p>
+    <p style="margin-bottom:16px;">
+      <span class="badge <%= stockClass %>"><%= stockLabel %></span>
     </p>
 
-    <% if (product.stock > 0) { %>
+    <%
+      const specEntries = Object.entries(specs || {}).filter(([k, v]) => v && String(v).trim() !== '');
+      const labelMap = {
+        dimensions: 'Sign Dimensions',
+        material: 'Material',
+        language: 'Language',
+        customizable: 'Customization Available',
+        sizes: 'Available Sizes',
+        colors: 'Available Colours',
+        specifications: 'Specifications'
+      };
+    %>
+    <% if (specEntries.length > 0) { %>
+      <table class="specs-table">
+        <tbody>
+          <% specEntries.forEach(([key, val]) => { %>
+            <tr>
+              <td><%= labelMap[key] || key %></td>
+              <td><%= val %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+
+    <% if (product.stock > 0 && product.price_pkr > 0) { %>
       <form action="/cart/add" method="POST" style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input type="hidden" name="product_id" value="<%= product.id %>">
         <div>
           <label for="quantity" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Quantity</label>
-          <input type="number" id="quantity" name="quantity" value="1" min="1" max="<%= product.stock %>" class="form-control" style="width:96px;">
+          <input type="number" id="quantity" name="quantity" value="1" min="1" max="<%= product.stock %>" class="form-control" style="width:92px;">
         </div>
         <button type="submit" class="btn btn-navy">Add to Cart</button>
+        <button type="submit" name="buy_now" value="1" class="btn btn-orange">Buy Now</button>
       </form>
     <% } else { %>
-      <button type="button" class="btn btn-outline" disabled>Currently Out of Stock</button>
+      <a href="https://wa.me/923000000000?text=Hello%20SafeKart%2C%20I%20would%20like%20a%20quote%20for%20<%= encodeURIComponent(product.name) %>" target="_blank" rel="noopener noreferrer" class="btn btn-orange">Inquire on WhatsApp</a>
     <% } %>
   </div>
 </div>
+
+<% if (related.length > 0) { %>
+  <section class="section-block">
+    <div class="section-header">
+      <h2>Related Products</h2>
+    </div>
+    <div class="product-grid">
+      <% related.forEach(rel => { %>
+        <article class="product-card">
+          <div>
+            <a href="/product/<%= rel.slug %>" class="product-thumb">
+              <img src="<%= rel.image_url || '/images/products/placeholder.svg' %>" alt="<%= rel.name %>" loading="lazy" data-fallback="/images/products/placeholder.svg">
+            </a>
+            <a href="/product/<%= rel.slug %>">
+              <h3 class="product-title"><%= rel.name %></h3>
+            </a>
+            <div class="product-price">
+              <%= rel.price_pkr > 0 ? `Rs. ${rel.price_pkr.toLocaleString()}` : 'Price on Request' %>
+            </div>
+          </div>
+          <a href="/product/<%= rel.slug %>" class="btn btn-outline btn-sm">View Details</a>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+<% } %>
 
 <%- include('partials/footer') %>

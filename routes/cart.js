@@ -1,15 +1,17 @@
 const express = require('express');
-const { db } = require('../db/database');
+const { db, getShippingSettings } = require('../db/database');
 
 const router = express.Router();
 
 function calculateCartTotals(cart) {
+  const { shippingFlatPkr, freeShippingThresholdPkr } = getShippingSettings();
   const subtotal = cart.reduce((sum, item) => sum + item.price_pkr * item.quantity, 0);
-  const shipping = subtotal === 0 ? 0 : subtotal >= 5000 ? 0 : 200;
+  const shipping = subtotal === 0 ? 0 : subtotal >= freeShippingThresholdPkr ? 0 : shippingFlatPkr;
   return {
     subtotal,
     shipping,
-    total: subtotal + shipping
+    total: subtotal + shipping,
+    freeShippingThresholdPkr
   };
 }
 
@@ -19,16 +21,17 @@ router.get('/', (req, res) => {
   const totals = calculateCartTotals(cart);
 
   res.render('cart', {
-    title: `Your Cart - ${res.locals.storeName}`,
+    title: 'Shopping Cart - SafeKart',
     cart,
     totals
   });
 });
 
-// Add to cart
+// Add to cart (supports buy_now=1)
 router.post('/add', (req, res) => {
   const productId = parseInt(req.body.product_id, 10);
   const quantity = Math.max(1, parseInt(req.body.quantity, 10) || 1);
+  const buyNow = req.body.buy_now === '1';
 
   const product = db
     .prepare('SELECT * FROM products WHERE id = ? AND is_active = 1')
@@ -66,6 +69,10 @@ router.post('/add', (req, res) => {
   }
 
   req.session.cart = cart;
+  if (buyNow) {
+    return res.redirect('/checkout');
+  }
+
   req.session.flash = { type: 'success', text: `Added "${product.name}" to your cart.` };
   res.redirect('/cart');
 });

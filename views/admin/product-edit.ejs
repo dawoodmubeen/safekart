@@ -1,0 +1,121 @@
+<%- include('partials/header') %>
+
+<div class="section-header">
+  <h1>Edit Product: <%= product.name %></h1>
+  <a href="/products" class="btn btn-outline btn-sm">Back to Products</a>
+</div>
+
+<div class="two-col" style="margin-bottom:24px;">
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Product Details &amp; Specifications</h2>
+    <form action="/products/<%= product.id %>/edit?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" data-loading-text="Saving...">
+      <div class="form-group">
+        <label for="name">Product Name</label>
+        <input type="text" id="name" name="name" value="<%= product.name %>" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category" class="form-control">
+          <option value="safety-signs" <%= product.category === 'safety-signs' ? 'selected' : '' %>>Safety Signs</option>
+          <option value="fire-safety" <%= product.category === 'fire-safety' ? 'selected' : '' %>>Fire Safety Equipment</option>
+          <option value="ppe" <%= product.category === 'ppe' ? 'selected' : '' %>>Personal Protective Equipment (PPE)</option>
+          <option value="road-safety" <%= product.category === 'road-safety' ? 'selected' : '' %>>Road Safety Products</option>
+          <option value="industrial-workwear" <%= product.category === 'industrial-workwear' ? 'selected' : '' %>>Industrial Workwear</option>
+        </select>
+      </div>
+      <div class="two-col" style="gap:12px;">
+        <div class="form-group">
+          <label for="price_pkr">Price (PKR)</label>
+          <input type="number" id="price_pkr" name="price_pkr" value="<%= product.price_pkr %>" min="0" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="stock">Stock</label>
+          <input type="number" id="stock" name="stock" value="<%= product.stock %>" min="0" class="form-control" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" class="form-control" required><%= product.description %></textarea>
+      </div>
+
+      <div style="display:flex; gap:16px; margin-bottom:16px;">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:0.88rem;">
+          <input type="checkbox" name="is_featured" value="1" <%= product.is_featured ? 'checked' : '' %>> Featured
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:0.88rem;">
+          <input type="checkbox" name="is_bestseller" value="1" <%= product.is_bestseller ? 'checked' : '' %>> Best-Selling
+        </label>
+      </div>
+
+      <h3 style="font-size:1rem; margin:16px 0 10px;">Category Attributes (leave blank if not applicable)</h3>
+      <div class="two-col" style="gap:10px;">
+        <div class="form-group">
+          <label for="spec_dimensions">Sign Dimensions</label>
+          <input type="text" id="spec_dimensions" name="spec_dimensions" value="<%= specs.dimensions || '' %>" class="form-control" placeholder="e.g. 8 x 12 inches">
+        </div>
+        <div class="form-group">
+          <label for="spec_material">Material</label>
+          <input type="text" id="spec_material" name="spec_material" value="<%= specs.material || '' %>" class="form-control" placeholder="e.g. PVC, Reflective PVC">
+        </div>
+        <div class="form-group">
+          <label for="spec_language">Language</label>
+          <input type="text" id="spec_language" name="spec_language" value="<%= specs.language || '' %>" class="form-control" placeholder="Urdu / English / Chinese">
+        </div>
+        <div class="form-group">
+          <label for="spec_customizable">Customization</label>
+          <input type="text" id="spec_customizable" name="spec_customizable" value="<%= specs.customizable || '' %>" class="form-control" placeholder="Yes / No">
+        </div>
+        <div class="form-group">
+          <label for="spec_sizes">Sizes (PPE/Workwear)</label>
+          <input type="text" id="spec_sizes" name="spec_sizes" value="<%= specs.sizes || '' %>" class="form-control" placeholder="M, L, XL, XXL">
+        </div>
+        <div class="form-group">
+          <label for="spec_colors">Colours (PPE/Workwear)</label>
+          <input type="text" id="spec_colors" name="spec_colors" value="<%= specs.colors || '' %>" class="form-control" placeholder="Yellow, Navy, Orange">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="spec_specifications">Specifications</label>
+        <input type="text" id="spec_specifications" name="spec_specifications" value="<%= specs.specifications || '' %>" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="images">Upload Additional Gallery Images (JPG, JPEG, PNG, WebP)</label>
+        <input type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple class="form-control">
+      </div>
+
+      <button type="submit" class="btn btn-orange" style="width:100%;">Save Product Changes</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.15rem; margin-bottom:14px;">Product Gallery (<%= images.length %>)</h2>
+    <% if (images.length === 0) { %>
+      <p style="color:var(--color-muted);">No uploaded images yet. Default placeholder is shown on the storefront.</p>
+    <% } else { %>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <% images.forEach(img => { %>
+          <div style="border:1px solid var(--color-border); border-radius:8px; padding:8px; background:var(--color-bg);">
+            <img src="<%= img.image_url %>" alt="<%= product.name %>" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:6px; margin-bottom:8px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <% if (img.is_primary) { %>
+                <span class="badge badge-paid">Primary</span>
+              <% } else { %>
+                <form action="/products/<%= product.id %>/images/<%= img.id %>/primary" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="btn btn-navy btn-sm">Set Primary</button>
+                </form>
+              <% } %>
+              <form action="/products/<%= product.id %>/images/<%= img.id %>/delete" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

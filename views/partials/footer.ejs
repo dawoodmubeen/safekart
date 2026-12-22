@@ -3,51 +3,56 @@
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-col">
-        <a href="/" class="brand-logo">
-          <span class="brand-icon">S</span>
-          <span class="brand-text"><%= storeName %></span>
+        <a href="/" class="brand-logo" style="margin-bottom:10px;">
+          <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 4L8 14v18c0 15.5 10.2 26.8 24 30 13.8-3.2 24-14.5 24-30V14L32 4z" fill="#F58220"/>
+            <path d="M22 28h17l-2.2 9.5H24.2L22 28z" fill="#142B45"/>
+          </svg>
+          <div class="brand-wordmark">
+            <span class="brand-name" style="color:#fff;">Safe<span>Kart</span></span>
+            <span class="brand-tagline" style="color:#CBD5E1;">Your Safety, Our Priority.</span>
+          </div>
         </a>
-        <p class="footer-desc">
-          Pakistan's trusted safety equipment and tools marketplace. Industrial PPE, hand tools, and power tools delivered nationwide with verified manual payments.
+        <p style="font-size:0.88rem; max-width:320px;">
+          Pakistani online store for workplace safety signs, fire protection equipment, PPE, road safety gear, and industrial workwear.
         </p>
       </div>
 
       <div class="footer-col">
-        <h4>Categories</h4>
+        <h4>Product Categories</h4>
         <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/shop">All Products</a></li>
-          <li><a href="/shop?category=safety-equipment">Safety Equipment</a></li>
-          <li><a href="/shop?category=hand-tools">Hand Tools</a></li>
-          <li><a href="/shop?category=power-tools">Power Tools</a></li>
+          <li><a href="/shop?category=safety-signs">Safety Signs</a></li>
+          <li><a href="/shop?category=fire-safety">Fire Safety Equipment</a></li>
+          <li><a href="/shop?category=ppe">PPE Equipment</a></li>
+          <li><a href="/shop?category=road-safety">Road Safety Products</a></li>
+          <li><a href="/shop?category=industrial-workwear">Industrial Workwear</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>Contact Us</h4>
+        <h4>Customer Support</h4>
         <ul>
-          <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>Lahore &amp; Karachi, Pakistan</span>
-          </li>
-          <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <span>+92 300 0000000</span>
-          </li>
-          <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <span>support@safekart.pk</span>
-          </li>
-          <li>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="13" x="1" y="3" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            <span>Free shipping over PKR 5,000</span>
-          </li>
+          <li><a href="/shop">Browse Catalog</a></li>
+          <li><a href="/cart">Shopping Cart</a></li>
+          <li>Cash on Delivery &amp; Bank Transfer</li>
+          <li>Nationwide Shipping Across Pakistan</li>
+          <li>7-Day Unused Return Policy</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact &amp; Bulk Inquiries</h4>
+        <ul>
+          <li>Lahore &amp; Karachi, Pakistan</li>
+          <li>Phone: +92 300 0000000</li>
+          <li>Email: support@safekart.pk</li>
+          <li><a href="https://wa.me/923000000000?text=Hello%20SafeKart%2C%20I%20would%20like%20to%20inquire%20about%20safety%20products." target="_blank" rel="noopener noreferrer" style="color:var(--color-orange); font-weight:600;">WhatsApp Inquiry</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
       <div class="container">
-        <p>&copy; <%= new Date().getFullYear() %> <%= storeName %>. All rights reserved.</p>
+        <p>&copy; <%= new Date().getFullYear() %> SafeKart. Your Safety, Our Priority.</p>
       </div>
     </div>
   </footer>

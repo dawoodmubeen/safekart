@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,15 +13,23 @@
 <body>
   <header class="site-header">
     <div class="container header-top">
-      <a href="/" class="brand-logo" aria-label="<%= storeName %> Admin Dashboard">
-        <span class="brand-icon">S</span>
-        <span class="brand-text"><%= storeName %></span>
+      <a href="/" class="brand-logo" aria-label="SafeKart Admin Dashboard">
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4L8 14v18c0 15.5 10.2 26.8 24 30 13.8-3.2 24-14.5 24-30V14L32 4z" fill="#142B45"/>
+          <path d="M22 28h17l-2.2 9.5H24.2L22 28z" fill="#F58220"/>
+          <circle cx="25.5" cy="41.5" r="2.5" fill="#FFFFFF"/>
+          <circle cx="35.5" cy="41.5" r="2.5" fill="#FFFFFF"/>
+        </svg>
+        <div class="brand-wordmark">
+          <span class="brand-name">Safe<span>Kart</span></span>
+          <span class="brand-tagline">Your Safety, Our Priority.</span>
+        </div>
         <span class="admin-pill-tag">Admin</span>
       </a>
 
       <div class="header-actions">
         <% if (adminUser) { %>
-          <span style="font-size:0.88rem; color:var(--color-muted); font-weight:600;">Signed in as <%= adminUser.username %></span>
+          <span style="font-size:0.86rem; color:var(--color-muted); font-weight:600;">Signed in as <%= adminUser.username %></span>
           <form action="/logout" method="POST">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button type="submit" class="btn btn-danger btn-sm">Logout</button>

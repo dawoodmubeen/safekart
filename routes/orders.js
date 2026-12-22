@@ -1,13 +1,12 @@
 const express = require('express');
 const multer = require('multer');
-const { db } = require('../db/database');
+const { db, getShippingSettings } = require('../db/database');
 const s3Service = require('../services/s3');
 const cloudwatch = require('../services/cloudwatch');
 const { calculateCartTotals } = require('./cart');
 
 const router = express.Router();
 
-// Multer memory storage for payment proof (jpg/png, max 5 MB)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -36,7 +35,7 @@ function generateOrderCode() {
 }
 
 function canUploadProof(order) {
-  return order.order_status === 'pending_verification' && order.payment_status !== 'verified';
+  return order.payment_method === 'manual' && order.order_status === 'pending_verification' && order.payment_status !== 'verified';
 }
 
 // Checkout page
@@ -48,14 +47,14 @@ router.get('/checkout', (req, res) => {
   }
   const totals = calculateCartTotals(cart);
   res.render('checkout', {
-    title: `Checkout - ${res.locals.storeName}`,
+    title: 'Checkout - SafeKart',
     cart,
     totals,
     formData: {}
   });
 });
 
-// Process checkout
+// Process checkout (supports Cash on Delivery & Manual Bank/Wallet Transfer)
 router.post('/checkout', async (req, res) => {
   const cart = req.session.cart || [];
   if (cart.length === 0) {
@@ -68,6 +67,7 @@ router.post('/checkout', async (req, res) => {
   const customer_email = (req.body.customer_email || '').trim();
   const address = (req.body.address || '').trim();
   const city = (req.body.city || '').trim();
+  const payment_method = req.body.payment_method === 'manual' ? 'manual' : 'cod';
 
   const errors = [];
   if (customer_name.length < 2) errors.push('Please enter your full name.');
@@ -81,15 +81,17 @@ router.post('/checkout', async (req, res) => {
   if (errors.length > 0) {
     const totals = calculateCartTotals(cart);
     return res.status(400).render('checkout', {
-      title: `Checkout - ${res.locals.storeName}`,
+      title: 'Checkout - SafeKart',
       cart,
       totals,
-      formData: { customer_name, customer_phone, customer_email, address, city },
+      formData: { customer_name, customer_phone, customer_email, address, city, payment_method },
       errors
     });
   }
 
   try {
+    const { shippingFlatPkr, freeShippingThresholdPkr } = getShippingSettings();
+
     const createOrderTx = db.transaction(() => {
       let subtotal = 0;
       const verifiedItems = [];
@@ -117,7 +119,7 @@ router.post('/checkout', async (req, res) => {
         db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?').run(item.quantity, product.id);
       }
 
-      const shipping = subtotal >= 5000 ? 0 : 200;
+      const shipping = subtotal >= freeShippingThresholdPkr ? 0 : shippingFlatPkr;
       const total = subtotal + shipping;
 
       let orderCode = generateOrderCode();
@@ -130,7 +132,7 @@ router.post('/checkout', async (req, res) => {
           `INSERT INTO orders (
             order_code, customer_name, customer_phone, customer_email, address, city,
             subtotal_pkr, shipping_pkr, total_pkr, payment_method, payment_status, order_status
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual', 'pending', 'pending_verification')`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'pending_verification')`
         )
         .run(
           orderCode,
@@ -141,7 +143,8 @@ router.post('/checkout', async (req, res) => {
           city,
           subtotal,
           shipping,
-          total
+          total,
+          payment_method
         );
 
       const insertItem = db.prepare(
@@ -159,14 +162,17 @@ router.post('/checkout', async (req, res) => {
     req.session.cart = [];
     await cloudwatch.publishMetric('OrdersPlaced', 1);
 
+    if (payment_method === 'cod') {
+      return res.redirect(`/order/${orderCode}`);
+    }
     res.redirect(`/pay/${orderCode}`);
   } catch (err) {
     const totals = calculateCartTotals(cart);
     res.status(400).render('checkout', {
-      title: `Checkout - ${res.locals.storeName}`,
+      title: 'Checkout - SafeKart',
       cart,
       totals,
-      formData: { customer_name, customer_phone, customer_email, address, city },
+      formData: { customer_name, customer_phone, customer_email, address, city, payment_method },
       errors: [err.message]
     });
   }
@@ -184,18 +190,18 @@ router.get('/pay/:orderCode', (req, res) => {
   }
 
   res.render('pay', {
-    title: `Pay for Order ${order.order_code} - ${res.locals.storeName}`,
+    title: `Pay for Order ${order.order_code} - SafeKart`,
     order,
     canUpload: canUploadProof(order),
     paymentDetails: {
       jazzcash: process.env.JAZZCASH_NUMBER || '0300-0000000',
       easypaisa: process.env.EASYPAISA_NUMBER || '0345-0000000',
-      bank: process.env.BANK_ACCOUNT_DETAILS || 'Meezan Bank | Account: 01234567890123 | Title: Safekart'
+      bank: process.env.BANK_ACCOUNT_DETAILS || 'Meezan Bank | Account: 01234567890123 | Title: SafeKart'
     }
   });
 });
 
-// Upload payment proof (private object in S3, atomic DB update)
+// Upload payment proof
 router.post('/pay/:orderCode', (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE order_code = ?').get(req.params.orderCode);
   if (!order) {
@@ -209,7 +215,7 @@ router.post('/pay/:orderCode', (req, res) => {
   if (!canUploadProof(order)) {
     req.session.flash = {
       type: 'error',
-      text: 'Payment proof cannot be re-uploaded because this order is no longer pending verification.'
+      text: 'Payment proof cannot be uploaded for this order.'
     };
     return res.redirect(`/order/${order.order_code}`);
   }
@@ -235,11 +241,10 @@ router.post('/pay/:orderCode', (req, res) => {
     const s3Key = `payments/${order.order_code}-${Date.now()}.${ext}`;
 
     try {
-      // Upload to S3 as a private object FIRST; only touch DB if S3 succeeds
       await s3Service.uploadBuffer(s3Key, req.file.buffer, req.file.mimetype);
 
       const updateTx = db.transaction(() => {
-        const fresh = db.prepare('SELECT order_status, payment_status FROM orders WHERE id = ?').get(order.id);
+        const fresh = db.prepare('SELECT payment_method, order_status, payment_status FROM orders WHERE id = ?').get(order.id);
         if (!fresh || !canUploadProof(fresh)) {
           throw new Error('Order is no longer eligible for payment proof upload.');
         }
@@ -284,7 +289,7 @@ router.get('/order/:orderCode', (req, res) => {
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
 
   res.render('order-confirmation', {
-    title: `Order ${order.order_code} - ${res.locals.storeName}`,
+    title: `Order ${order.order_code} - SafeKart`,
     order,
     items
   });

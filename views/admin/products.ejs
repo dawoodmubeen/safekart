@@ -16,30 +16,40 @@
       <div class="form-group">
         <label for="new_category">Category</label>
         <select id="new_category" name="category" class="form-control">
-          <option value="safety-equipment">Safety Equipment</option>
-          <option value="hand-tools">Hand Tools</option>
-          <option value="power-tools">Power Tools</option>
+          <option value="safety-signs">Safety Signs</option>
+          <option value="fire-safety">Fire Safety Equipment</option>
+          <option value="ppe">Personal Protective Equipment (PPE)</option>
+          <option value="road-safety">Road Safety Products</option>
+          <option value="industrial-workwear">Industrial Workwear</option>
         </select>
       </div>
       <div class="form-group">
         <label for="new_price">Price (PKR)</label>
-        <input type="number" id="new_price" name="price_pkr" min="0" class="form-control" required>
+        <input type="number" id="new_price" name="price_pkr" min="0" value="0" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="new_stock">Stock Quantity</label>
+        <input type="number" id="new_stock" name="stock" min="0" value="20" class="form-control" required>
       </div>
     </div>
     <div>
       <div class="form-group">
-        <label for="new_stock">Stock Quantity</label>
-        <input type="number" id="new_stock" name="stock" min="0" class="form-control" required>
-      </div>
-      <div class="form-group">
         <label for="new_desc">Description</label>
-        <textarea id="new_desc" name="description" rows="2" class="form-control" required></textarea>
+        <textarea id="new_desc" name="description" rows="3" class="form-control" required></textarea>
       </div>
       <div class="form-group">
-        <label for="new_image">Product Image (JPG, PNG, WEBP, max 5 MB)</label>
-        <input type="file" id="new_image" name="image" accept="image/jpeg,image/png,image/webp" class="form-control">
+        <label for="new_images">Product Images (Multiple JPG, JPEG, PNG, WebP, max 5 MB each)</label>
+        <input type="file" id="new_images" name="images" accept="image/jpeg,image/png,image/webp" multiple class="form-control">
       </div>
-      <button type="submit" class="btn btn-navy">Add Product</button>
+      <div style="display:flex; gap:16px; margin-bottom:16px;">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:0.88rem;">
+          <input type="checkbox" name="is_featured" value="1"> Featured
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:0.88rem;">
+          <input type="checkbox" name="is_bestseller" value="1"> Best-Selling
+        </label>
+      </div>
+      <button type="submit" class="btn btn-orange">Add Product</button>
     </div>
   </form>
 </div>
@@ -53,8 +63,9 @@
         <th>Category</th>
         <th>Price (PKR)</th>
         <th>Stock</th>
+        <th>Flags</th>
         <th>Status</th>
-        <th>Update / Replace Image</th>
+        <th>Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -68,25 +79,23 @@
             <div style="font-size:0.76rem; color:var(--color-muted);"><%= p.slug %></div>
           </td>
           <td><%= p.category %></td>
-          <td colspan="4">
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <form action="/products/<%= p.id %>/edit?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <input type="hidden" name="name" value="<%= p.name %>">
-                <input type="hidden" name="category" value="<%= p.category %>">
-                <label for="price-<%= p.id %>" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Price</label>
-                <input type="number" id="price-<%= p.id %>" name="price_pkr" value="<%= p.price_pkr %>" min="0" class="form-control" style="width:92px; padding:5px 8px;">
-                <label for="stock-<%= p.id %>" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Stock</label>
-                <input type="number" id="stock-<%= p.id %>" name="stock" value="<%= p.stock %>" min="0" class="form-control" style="width:68px; padding:5px 8px;">
-                <span class="badge <%= p.is_active ? 'badge-paid' : 'badge-cancelled' %>"><%= p.is_active ? 'Active' : 'Inactive' %></span>
-                <label for="img-<%= p.id %>" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Upload image</label>
-                <input type="file" id="img-<%= p.id %>" name="image" accept="image/jpeg,image/png,image/webp" class="form-control" style="width:175px; padding:4px; font-size:0.78rem;">
-                <button type="submit" class="btn btn-navy btn-sm">Save</button>
-              </form>
-              <form action="/products/<%= p.id %>/toggle" method="POST">
-                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <button type="submit" class="btn btn-outline btn-sm"><%= p.is_active ? 'Deactivate' : 'Activate' %></button>
-              </form>
-            </div>
+          <td><%= p.price_pkr > 0 ? `Rs. ${p.price_pkr.toLocaleString()}` : 'Not set (0)' %></td>
+          <td><%= p.stock %></td>
+          <td>
+            <% if (p.is_bestseller) { %><span class="badge badge-shipped">Best</span><% } %>
+            <% if (p.is_featured) { %><span class="badge badge-pending">Featured</span><% } %>
+          </td>
+          <td><span class="badge <%= p.is_active ? 'badge-paid' : 'badge-cancelled' %>"><%= p.is_active ? 'Active' : 'Inactive' %></span></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="/products/<%= p.id %>/edit" class="btn btn-navy btn-sm">Edit &amp; Images</a>
+            <form action="/products/<%= p.id %>/toggle" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-outline btn-sm"><%= p.is_active ? 'Deactivate' : 'Activate' %></button>
+            </form>
+            <form action="/products/<%= p.id %>/delete" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
           </td>
         </tr>
       <% }) %>

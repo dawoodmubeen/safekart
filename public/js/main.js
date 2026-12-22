@@ -14,13 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.flash-close').forEach((btn) => {
     btn.addEventListener('click', () => {
       const flash = btn.closest('.flash');
-      if (flash) {
-        flash.remove();
-      }
+      if (flash) flash.remove();
     });
   });
 
-  // Fallback image handler (CSP-safe replacement for inline onerror)
+  // Fallback image handler
   document.querySelectorAll('img[data-fallback]').forEach((img) => {
     img.addEventListener('error', () => {
       const fallback = img.getAttribute('data-fallback');
@@ -38,6 +36,19 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.disabled = true;
         submitBtn.classList.add('is-loading');
         submitBtn.textContent = form.getAttribute('data-loading-text') || 'Please wait...';
+      }
+    });
+  });
+
+  // Product detail image gallery switcher
+  const mainImg = document.getElementById('galleryMainImg');
+  document.querySelectorAll('.gallery-thumb-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.getAttribute('data-src');
+      if (mainImg && src) {
+        mainImg.setAttribute('src', src);
+        document.querySelectorAll('.gallery-thumb-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
       }
     });
   });

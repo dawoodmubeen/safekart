@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 
 <div class="section-header">
-  <h1>Shop Products</h1>
+  <h1><%= selectedCategory && categoryMap[selectedCategory] ? categoryMap[selectedCategory].label : 'All Safety Products' %></h1>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
     <a href="/shop" class="btn btn-sm <%= !selectedCategory ? 'btn-navy' : 'btn-outline' %>">All</a>
     <% categories.forEach(cat => { %>
@@ -12,11 +12,8 @@
 
 <% if (products.length === 0) { %>
   <div class="empty-state">
-    <div class="empty-state-icon">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    </div>
     <h2>No products found</h2>
-    <p>Try clearing your search or choosing another category.</p>
+    <p style="margin:8px 0 18px; color:var(--color-muted);">Try clearing your search or selecting another category.</p>
     <a href="/shop" class="btn btn-navy">View All Products</a>
   </div>
 <% } else { %>
@@ -28,25 +25,25 @@
       <article class="product-card">
         <div>
           <a href="/product/<%= product.slug %>" class="product-thumb">
-            <img src="<%= product.image_url || '/images/products/placeholder.svg' %>" alt="<%= product.name %>" data-fallback="/images/products/placeholder.svg">
+            <img src="<%= product.image_url || '/images/products/placeholder.svg' %>" alt="<%= product.name %>" loading="lazy" data-fallback="/images/products/placeholder.svg">
             <span class="stock-badge <%= stockClass %>"><%= stockLabel %></span>
           </a>
-          <div class="product-category-label"><%= product.category.replace('-', ' ') %></div>
+          <div class="product-category-label"><%= categoryMap[product.category]?.label || product.category %></div>
           <a href="/product/<%= product.slug %>">
             <h3 class="product-title"><%= product.name %></h3>
           </a>
-          <p class="product-desc-short"><%= product.description %></p>
+          <div class="product-price">
+            <%= product.price_pkr > 0 ? `Rs. ${product.price_pkr.toLocaleString()}` : 'Price on Request' %>
+          </div>
         </div>
 
-        <div class="product-footer">
-          <span class="product-price">PKR <%= product.price_pkr.toLocaleString() %></span>
-          <form action="/cart/add" method="POST">
+        <div class="product-card-actions">
+          <a href="/product/<%= product.slug %>" class="btn btn-outline btn-sm">View Details</a>
+          <form action="/cart/add" method="POST" style="flex:1; display:flex;">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <input type="hidden" name="product_id" value="<%= product.id %>">
             <input type="hidden" name="quantity" value="1">
-            <button type="submit" class="btn btn-dark btn-sm" <%= product.stock <= 0 ? 'disabled' : '' %>>
-              <%= product.stock > 0 ? 'Add to cart' : 'Out of stock' %>
-            </button>
+            <button type="submit" class="btn btn-orange btn-sm" style="width:100%;" <%= product.stock <= 0 || product.price_pkr <= 0 ? 'disabled' : '' %>>Add to Cart</button>
           </form>
         </div>
       </article>

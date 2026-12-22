@@ -15,7 +15,7 @@
 
 <div class="two-col">
   <div class="card">
-    <h2 style="margin-bottom:16px;">Delivery Information</h2>
+    <h2 style="margin-bottom:16px;">Delivery &amp; Payment</h2>
     <form action="/checkout" method="POST" data-loading-text="Please wait...">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
@@ -27,7 +27,6 @@
       <div class="form-group">
         <label for="customer_phone">Pakistani Mobile Number</label>
         <input type="tel" id="customer_phone" name="customer_phone" class="form-control" value="<%= formData.customer_phone || '' %>" placeholder="03001234567" required>
-        <div class="form-hint">Format: 03XXXXXXXXX or +923XXXXXXXXX</div>
       </div>
 
       <div class="form-group">
@@ -45,7 +44,21 @@
         <input type="text" id="city" name="city" class="form-control" value="<%= formData.city || '' %>" placeholder="e.g. Lahore, Karachi, Islamabad" required>
       </div>
 
-      <button type="submit" class="btn btn-navy" style="width:100%;">Place Order &amp; Continue to Payment</button>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor:pointer;">
+            <input type="radio" name="payment_method" value="cod" <%= formData.payment_method !== 'manual' ? 'checked' : '' %>>
+            <span>Cash on Delivery (COD)</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-weight:500; cursor:pointer;">
+            <input type="radio" name="payment_method" value="manual" <%= formData.payment_method === 'manual' ? 'checked' : '' %>>
+            <span>Bank Transfer / JazzCash / Easypaisa</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-orange" style="width:100%;">Place Order</button>
     </form>
   </div>
 
@@ -54,21 +67,21 @@
     <% cart.forEach(item => { %>
       <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:10px; font-size:0.94rem;">
         <span><%= item.name %> &times; <%= item.quantity %></span>
-        <strong>PKR <%= (item.price_pkr * item.quantity).toLocaleString() %></strong>
+        <strong>Rs. <%= (item.price_pkr * item.quantity).toLocaleString() %></strong>
       </div>
     <% }) %>
     <hr style="border:none; border-top:1px solid var(--color-border); margin:12px 0;">
     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
       <span>Subtotal</span>
-      <span>PKR <%= totals.subtotal.toLocaleString() %></span>
+      <span>Rs. <%= totals.subtotal.toLocaleString() %></span>
     </div>
     <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
       <span>Shipping</span>
-      <span><%= totals.shipping === 0 ? 'FREE' : `PKR ${totals.shipping.toLocaleString()}` %></span>
+      <span><%= totals.shipping === 0 ? 'FREE' : `Rs. ${totals.shipping.toLocaleString()}` %></span>
     </div>
     <div style="display:flex; justify-content:space-between; font-size:1.2rem; margin-top:12px;">
       <strong>Total</strong>
-      <strong style="color:var(--color-navy);">PKR <%= totals.total.toLocaleString() %></strong>
+      <strong style="color:var(--color-navy);">Rs. <%= totals.total.toLocaleString() %></strong>
     </div>
   </div>
 </div>

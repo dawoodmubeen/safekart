@@ -4,23 +4,31 @@ const { db } = require('../db/database');
 const router = express.Router();
 
 const CATEGORIES = [
-  { slug: 'safety-equipment', label: 'Safety Equipment' },
-  { slug: 'hand-tools', label: 'Hand Tools' },
-  { slug: 'power-tools', label: 'Power Tools' }
+  { slug: 'safety-signs', label: 'Safety Signs', subtitle: 'Workplace & warning signage' },
+  { slug: 'fire-safety', label: 'Fire Safety', subtitle: 'Extinguishers, alarms & lights' },
+  { slug: 'ppe', label: 'PPE Equipment', subtitle: 'Helmets, gloves, shoes & masks' },
+  { slug: 'road-safety', label: 'Road Safety', subtitle: 'Cones, studs, tape & barriers' },
+  { slug: 'industrial-workwear', label: 'Industrial Workwear', subtitle: 'Vests, uniforms & aprons' }
 ];
 
-const VALID_CATEGORY_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
+const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
 
 // Homepage
 router.get('/', (req, res) => {
+  const bestSellers = db
+    .prepare('SELECT * FROM products WHERE is_active = 1 AND is_bestseller = 1 ORDER BY id ASC LIMIT 8')
+    .all();
+
   const featuredProducts = db
-    .prepare('SELECT * FROM products WHERE is_active = 1 ORDER BY id ASC LIMIT 8')
+    .prepare('SELECT * FROM products WHERE is_active = 1 AND is_featured = 1 ORDER BY id ASC LIMIT 8')
     .all();
 
   res.render('index', {
-    title: `${res.locals.storeName} - Safety Equipment & Industrial Tools Pakistan`,
-    featuredProducts,
-    categories: CATEGORIES
+    title: 'SafeKart - Safety Signs, PPE & Industrial Workwear Pakistan',
+    categories: CATEGORIES,
+    categoryMap: CATEGORY_MAP,
+    bestSellers,
+    featuredProducts
   });
 });
 
@@ -32,7 +40,7 @@ router.get('/shop', (req, res) => {
   let sql = 'SELECT * FROM products WHERE is_active = 1';
   const params = [];
 
-  if (category && VALID_CATEGORY_SLUGS.has(category)) {
+  if (category && CATEGORY_MAP[category]) {
     sql += ' AND category = ?';
     params.push(category);
   }
@@ -42,13 +50,14 @@ router.get('/shop', (req, res) => {
     params.push(`%${q}%`, `%${q}%`);
   }
 
-  sql += ' ORDER BY id ASC';
+  sql += ' ORDER BY is_bestseller DESC, is_featured DESC, id ASC';
   const products = db.prepare(sql).all(...params);
 
   res.render('shop', {
-    title: `Shop - ${res.locals.storeName}`,
+    title: `${category && CATEGORY_MAP[category] ? CATEGORY_MAP[category].label : 'All Products'} - SafeKart`,
     products,
     categories: CATEGORIES,
+    categoryMap: CATEGORY_MAP,
     selectedCategory: category,
     searchQuery: q
   });
@@ -68,15 +77,36 @@ router.get('/product/:slug', (req, res) => {
     });
   }
 
+  const gallery = db
+    .prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY is_primary DESC, sort_order ASC, id ASC')
+    .all(product.id);
+
+  const images =
+    gallery.length > 0
+      ? gallery
+      : [{ image_url: product.image_url || '/images/products/placeholder.svg', is_primary: 1 }];
+
+  let specs = {};
+  try {
+    specs = JSON.parse(product.specs_json || '{}');
+  } catch (e) {
+    specs = {};
+  }
+
   const related = db
     .prepare('SELECT * FROM products WHERE category = ? AND id != ? AND is_active = 1 LIMIT 4')
     .all(product.category, product.id);
 
   res.render('product', {
-    title: `${product.name} - ${res.locals.storeName}`,
+    title: `${product.name} - SafeKart`,
     product,
+    images,
+    specs,
+    categoryLabel: CATEGORY_MAP[product.category]?.label || product.category,
     related
   });
 });
 
 module.exports = router;
+module.exports.CATEGORIES = CATEGORIES;
+module.exports.CATEGORY_MAP = CATEGORY_MAP;
